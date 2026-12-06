@@ -72,3 +72,22 @@ func `meetings without transcripts also expire`(legacy: Bool) async throws {
     #expect(FileManager.default
         .fileExists(atPath: directory.appending(path: "\(meeting.id).json").path(percentEncoded: false)) == false)
 }
+
+@Test
+func `a damaged meeting cannot prevent expiry of another meeting`() async throws {
+    let directory = TestScratch.directory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    let old = now.addingTimeInterval(-MeetingRetention.twoDays.duration)
+    let expired = Meeting(title: "Expired", startedAt: old)
+    try await JSONMeetingStore(directory: directory, clock: { old }).save(expired)
+    let damaged = directory.appending(path: "\(UUID()).json")
+    try Data("damaged".utf8).write(to: damaged)
+    let reopened = JSONMeetingStore(directory: directory, clock: { now })
+    await #expect(throws: (any Error).self) { try await reopened.load() }
+    #expect(try FileManager.default
+        .contentsOfDirectory(atPath: directory.path(percentEncoded: false)) == [damaged.lastPathComponent])
+    try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: damaged.path(percentEncoded: false))
+    #expect(try await reopened.load().isEmpty)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path(percentEncoded: false)).isEmpty)
+}

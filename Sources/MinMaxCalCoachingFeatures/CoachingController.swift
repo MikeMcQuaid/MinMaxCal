@@ -12,14 +12,18 @@ public final class CoachingController {
     @preconcurrency
     public init(
         defaults: UserDefaults = .standard,
+        pruneHistory: ((MeetingRetention) async throws -> Date?)? = nil,
         makeModel: @escaping () -> MeetingModel,
     ) {
         self.defaults = defaults
         self.makeModel = makeModel
+        self.pruneHistory = pruneHistory
         enabled = defaults.bool(forKey: "coaching.enabled")
         recordOnJoin = defaults.object(forKey: "coaching.recordOnJoin") as? Bool ?? true
         if enabled {
             activate()
+        } else {
+            pruneDisabledHistory(at: .now)
         }
     }
 
@@ -104,6 +108,7 @@ public final class CoachingController {
         enabled = value
         defaults.set(value, forKey: "coaching.enabled")
         if value {
+            await refresh?.value
             activate()
         } else {
             startup?.cancel()
@@ -112,15 +117,20 @@ public final class CoachingController {
             await startup?.value
             await refresh?.value
             model = nil
+            startup = nil
+            refresh = nil
+            nextExpiry = .distantPast
+            pruneDisabledHistory(at: .now)
             showingMeeting = false
         }
     }
 
     /// Reconciles meeting suggestions after the existing agenda rebuild.
     public func agendaChanged(at date: Date) {
-        guard enabled,
-              let model
-        else {
+        guard enabled, let model else {
+            if isChanging == false {
+                pruneDisabledHistory(at: date)
+            }
             return
         }
 
@@ -150,10 +160,28 @@ public final class CoachingController {
 
     // MARK: Private
 
+    private var nextExpiry: Date = .distantPast
+    private let pruneHistory: ((MeetingRetention) async throws -> Date?)?
     private let defaults: UserDefaults
     private let makeModel: () -> MeetingModel
     private var startup: Task<Void, Never>?
     private var refresh: Task<Void, Never>?
+
+    private func pruneDisabledHistory(at date: Date) {
+        guard let pruneHistory, date >= nextExpiry, refresh == nil else {
+            return
+        }
+
+        refresh = Task {
+            defer { refresh = nil }
+            do {
+                nextExpiry = try await pruneHistory(MeetingModel.savedRetention(in: defaults)) ?? .distantFuture
+            } catch {
+                // Retry on the next agenda rebuild.
+                nextExpiry = .distantPast
+            }
+        }
+    }
 
     private func activate() {
         let meetingModel = makeModel()

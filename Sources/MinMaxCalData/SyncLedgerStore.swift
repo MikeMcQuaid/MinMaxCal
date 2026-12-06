@@ -36,6 +36,13 @@ public final class SyncLedgerStore: Sendable {
             if cached == links {
                 return
             }
+            if links.isEmpty {
+                if FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
+                    try FileManager.default.removeItem(at: file)
+                }
+                cached = []
+                return
+            }
             try FileManager.default.createDirectory(
                 at: file.deletingLastPathComponent(),
                 withIntermediateDirectories: true,

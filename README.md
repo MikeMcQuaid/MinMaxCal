@@ -47,8 +47,8 @@ documented rule or left out; private APIs are never used:
   time; the takeover is at the start, not before it.
 - **Answering invitations.** Unanswered invitations show their status
   and are answered in Calendar, as before.
-- **Snoozing in Reminders.** Snooze is the app's own and never edits
-  the reminder.
+- **Snoozing in Reminders.** Snoozes stay local and leave reminders
+  intact. Snooze records expire a day after the snooze is due.
 - **An updater.** Releases contain no updater; Homebrew handles
   upgrades.
 
@@ -191,9 +191,9 @@ me.
 
 [Mike McQuaid](mailto:mike@mikemcquaid.com)
 
-The [privacy policy](PRIVACY.md) explains local storage, calendar
-mirroring and exported reports. Settings links to it and support on
-both platforms.
+The [privacy policy](PRIVACY.md) explains how MinMaxCal expires local
+records. System accounts handle iCloud calendars. You control exported
+reports. Settings links to privacy and support on both platforms.
 
 ## 📄 Licence
 

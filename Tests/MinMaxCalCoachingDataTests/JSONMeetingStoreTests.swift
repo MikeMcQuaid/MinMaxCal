@@ -47,6 +47,6 @@ func `corrupt history is reported`() async throws {
         at: directory,
         withIntermediateDirectories: true,
     )
-    try Data("broken".utf8).write(to: directory.appending(path: "broken.json"))
+    try Data("broken".utf8).write(to: directory.appending(path: "\(UUID()).json"))
     await #expect(throws: (any Error).self) { try await JSONMeetingStore(directory: directory).load() }
 }

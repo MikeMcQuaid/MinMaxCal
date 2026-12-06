@@ -1,9 +1,9 @@
 # Meeting coaching on Mac
 
 Coaching is optional and disabled by default. Enable it in
-**Settings → Coaching**. While disabled it creates no capture, model
-or history workers and requests no additional permissions. iPhone and
-Apple Watch behaviour is unchanged.
+**Settings → Coaching**. While disabled it expires saved history
+without starting capture or requesting additional permissions.
+iPhone and Apple Watch behaviour is unchanged.
 
 Saved speech models are checked locally when coaching is enabled.
 If models are missing, choose **Download Speech Models** in Settings.
@@ -92,12 +92,12 @@ including transcripts, summaries, statistics and speaker names. Change
 **Keep meetings** in Coaching settings to 48 hours, 7 days or 30 days.
 Meetings cannot be kept indefinitely. Removed retention preferences
 reset to 48 hours. Expiry deletes the whole saved meeting, including
-meetings without transcripts. While coaching is off or the Mac is
-asleep, overdue meetings are removed when coaching next runs. Copies you
-paste elsewhere are unchanged. Older summaries without transcripts still
-load until they expire. Raw audio is never saved or uploaded. Tell
-participants you are analysing and transcribing the meeting and review
-text before sharing.
+meetings without transcripts. Expiry continues with coaching off.
+Overdue meetings are removed when MinMaxCal next runs or the Mac wakes.
+Copies you paste elsewhere are unchanged. Older summaries without
+transcripts still load until they expire. Raw audio is never saved or
+uploaded. Tell participants you are analysing and transcribing the
+meeting and review text before sharing.
 
 Models and history persist inside
 `~/Library/Containers/com.mikemcquaid.MinMaxCal/Data/Library`:
@@ -107,8 +107,8 @@ Models and history persist inside
 
 Apple manages its speech assets separately. App sandboxes are separate;
 FluidAudio models and history in another app's container remain intact
-and are not reused automatically. Previously downloaded transcription,
-echo reduction and voice detection models are no longer loaded.
+and are not reused automatically. MinMaxCal removes its obsolete
+transcription, echo reduction and voice detection downloads on launch.
 
 End drains processing and saves the summary. Closing the panel continues
 recording; Quit and disabling coaching stop and save. Checkpoints every

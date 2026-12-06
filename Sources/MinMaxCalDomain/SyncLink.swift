@@ -33,4 +33,10 @@ public struct SyncLink: Codable, Equatable, Identifiable, Sendable {
     public var end: Date
     public var missingSince: Date?
     public var isManaged: Bool
+
+    public func isRelevant(at date: Date, policies: [SyncPolicy]) -> Bool {
+        end > date && (isManaged || policies.contains { pair in
+            pair.id == policy && pair.source == source.calendar && pair.destination == destination
+        })
+    }
 }

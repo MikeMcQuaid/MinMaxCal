@@ -10,9 +10,10 @@ struct SettingsStoreTests {
     // MARK: Lifecycle
 
     init() throws {
-        let suite = "MinMaxCalTests.\(UUID().uuidString)"
-        defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
+        defaults =
+            try #require(UserDefaults(suiteName: TestScratch.directory()
+                        .appending(path: "defaults")
+                        .path(percentEncoded: false)))
         store = SettingsStore(defaults: defaults)
     }
 

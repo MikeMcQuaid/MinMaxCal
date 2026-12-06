@@ -53,3 +53,21 @@ func `explicit model setup produces a reusable cache`() async throws {
     #expect(await models.isReady())
     #expect(await SpeechModels().isReady())
 }
+
+@Test
+func `launch cleanup removes only discontinued FluidAudio downloads`() throws {
+    let directory = TestScratch.directory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    for name in [Repo.vad, .localVqe, .parakeetUnified, .lseendDihard3].map(\.folderName) + ["other"] {
+        try FileManager.default.createDirectory(at: directory.appending(path: name), withIntermediateDirectories: true)
+    }
+    SpeechModels.removeObsoleteDownloads(in: directory)
+    SpeechModels.removeObsoleteDownloads(in: directory)
+    for repo in [Repo.vad, .localVqe, .parakeetUnified] {
+        #expect(FileManager.default
+            .fileExists(atPath: directory.appending(path: repo.folderName).path(percentEncoded: false)) == false)
+    }
+    for name in [Repo.lseendDihard3.folderName, "other"] {
+        #expect(FileManager.default.fileExists(atPath: directory.appending(path: name).path(percentEncoded: false)))
+    }
+}

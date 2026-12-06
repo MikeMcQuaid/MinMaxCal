@@ -62,7 +62,7 @@ public final class CalendarSyncModel {
 
     /// Coalesces requests without delaying the agenda.
     public func requestRefresh() {
-        guard configuration.mode != .off else {
+        guard configuration.mode != .off || links.isEmpty == false else {
             return
         }
 
@@ -90,7 +90,10 @@ public final class CalendarSyncModel {
         repeat {
             refreshPending = false
             do {
-                try await reconcile(rehearsing: rehearsing)
+                let saved = try ledger.load()
+                let interval = try horizon()
+                try persist(saved.filter { $0.isRelevant(at: interval.start, policies: configuration.policies) })
+                try await reconcile(saved, in: interval, rehearsing: rehearsing)
                 errorMessage = nil
             } catch {
                 errorMessage = error.localizedDescription
@@ -201,7 +204,7 @@ public final class CalendarSyncModel {
 
     // MARK: Private
 
-    private func reconcile(rehearsing: Bool) async throws {
+    private func reconcile(_ saved: [SyncLink], in interval: DateInterval, rehearsing: Bool) async throws {
         let expectedConfiguration = configuration
         guard expectedConfiguration.mode != .off,
               rehearsing == false || expectedConfiguration.mode == .compare,
@@ -210,8 +213,6 @@ public final class CalendarSyncModel {
             return
         }
 
-        let saved = try ledger.load()
-        let interval = try horizon()
         let snapshot = try await source.syncSnapshot(
             policies: expectedConfiguration.policies,
             links: saved,

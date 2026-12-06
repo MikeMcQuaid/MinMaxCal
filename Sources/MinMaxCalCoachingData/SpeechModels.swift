@@ -17,6 +17,12 @@ public actor SpeechModels: SpeechModelStore {
 
     nonisolated public let directory: URL
 
+    public static func removeObsoleteDownloads(in directory: URL = defaultDirectory) {
+        for repo in [Repo.vad, .localVqe, .parakeetUnified] {
+            ModelHub.clearCache(for: repo, directory: directory)
+        }
+    }
+
     public func isReady() async -> Bool {
         guard Task.isCancelled == false else {
             return false

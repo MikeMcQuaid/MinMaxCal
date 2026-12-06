@@ -22,8 +22,7 @@ public final class MeetingModel {
         self.calendar = calendar
         self.defaults = defaults
         self.notifier = notifier
-        meetingRetention = (defaults?.object(forKey: "coaching.transcriptRetentionHours") as? Int)
-            .flatMap(MeetingRetention.init(rawValue:)) ?? .twoDays
+        meetingRetention = Self.savedRetention(in: defaults)
         calendarPromptsEnabled = defaults?.object(forKey: "coaching.calendarPromptsEnabled") as? Bool ?? true
         myName = defaults?.string(forKey: "coaching.myName") ?? ""
         // swiftlint:disable:next no_magic_numbers - Panel sizing and targets.
@@ -257,6 +256,11 @@ public final class MeetingModel {
     var recordingTask: Task<Void, Never>?
     var downloadTask: Task<Void, Never>?
     var retentionTask: Task<Void, Never>?
+
+    static func savedRetention(in defaults: UserDefaults?) -> MeetingRetention {
+        (defaults?.object(forKey: "coaching.transcriptRetentionHours") as? Int)
+            .flatMap(MeetingRetention.init(rawValue:)) ?? .twoDays
+    }
 
     func saveEdited(_ meeting: Meeting) async {
         do {

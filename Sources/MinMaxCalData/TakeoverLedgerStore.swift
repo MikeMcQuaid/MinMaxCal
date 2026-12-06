@@ -18,35 +18,49 @@ public final class TakeoverLedgerStore: Sendable {
         .appending(path: "takeovers.json")
 
     public func load() -> TakeoverLedger {
-        cached.withLock { ledger in
-            if let ledger {
+        cached.withLock { state in
+            if let ledger = state.ledger {
                 return ledger
             }
 
-            let read = read()
-            ledger = read
-            return read
+            guard let data = try? Data(contentsOf: file) else {
+                state.ledger = .empty
+                return .empty
+            }
+
+            let ledger = (try? JSONDecoder().decode(TakeoverLedger.self, from: data)) ?? .empty
+            state = (ledger, ledger == .empty)
+            return ledger
         }
     }
 
     public func save(_ ledger: TakeoverLedger, at now: Date) {
         let pruned = ledger.pruned(at: now)
-        cached.withLock { $0 = pruned }
-        let directory = file.deletingLastPathComponent()
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? JSONEncoder().encode(pruned).write(to: file, options: .atomic)
+        cached.withLock { state in
+            guard state.ledger != pruned || state.needsWrite else {
+                return
+            }
+
+            state.ledger = pruned
+            do {
+                if pruned == .empty {
+                    try FileManager.default.removeItem(at: file)
+                } else {
+                    try FileManager.default.createDirectory(
+                        at: file.deletingLastPathComponent(),
+                        withIntermediateDirectories: true,
+                    )
+                    try JSONEncoder().encode(pruned).write(to: file, options: .atomic)
+                }
+                state.needsWrite = false
+            } catch {
+                state.needsWrite = (error as? CocoaError)?.code != .fileNoSuchFile || pruned != .empty
+            }
+        }
     }
 
     // MARK: Private
 
     private let file: URL
-    private let cached: Mutex<TakeoverLedger?> = .init(nil)
-
-    private func read() -> TakeoverLedger {
-        guard let data = try? Data(contentsOf: file) else {
-            return .empty
-        }
-
-        return (try? JSONDecoder().decode(TakeoverLedger.self, from: data)) ?? .empty
-    }
+    private let cached: Mutex<(ledger: TakeoverLedger?, needsWrite: Bool)> = .init((nil, false))
 }

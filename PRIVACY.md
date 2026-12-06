@@ -6,15 +6,15 @@ MinMaxCal processes your calendars and reminders on your device. It has no devel
 
 With your permission, MinMaxCal reads events, reminders and their details from your system accounts to display the agenda. Full Calendar access is required to read events. On iPhone, events are read-only. The iPhone and Mac apps can complete reminders and undo completions. The Apple Watch app only reads events and reminders.
 
-On Mac, optional calendar mirroring copies the fields you select into your chosen destination calendar. Your system accounts synchronise calendar and reminder changes with their providers. Anyone who can read a shared destination calendar may see the copied fields. MinMaxCal does not operate those accounts or their servers.
+On Mac, optional calendar mirroring copies the fields you select into your chosen destination calendar. Your system accounts synchronise calendar and reminder changes with their providers. Anyone who can read a shared destination calendar may see the copied fields. MinMaxCal has no CloudKit database or iCloud Drive container of its own.
 
 ## Local storage and exports
 
-Preferences, calendar selections and matching rules stay in the app's local storage. The Mac also stores the identifiers and times needed for dismissed or snoozed takeovers and calendar mirroring ownership. These records do not store event titles, notes or attendees. Takeover records older than a day are removed when the ledger is saved; ended mirroring records are pruned during syncing. Preferences remain until changed or the app's local data is removed.
+Preferences, calendar selections and matching rules stay in the app's local storage. The Mac also stores the identifiers and times needed for dismissed or snoozed takeovers and calendar mirroring ownership. These records do not store event titles, notes or attendees. Agenda refreshes discard day-old takeover records and ended mirroring records, even with mirroring off. Past mirrored events stay in their destination calendars as history. Snooze records expire one day after the later of their recording and due times. Preferences remain until changed or the app's local data is removed.
 
 Event and reminder content is held in memory while the app runs. The Mac's **Export Report** action saves calendar content, identifiers, settings and diagnostics to the location you choose. Reports are not sent automatically. You control whether to share them and when to delete them. Device backups and any syncing of exported files follow your system and storage provider settings.
 
-Optional Mac meeting coaching captures microphone and system audio only after an explicit recording choice. Audio is processed locally and is never saved or uploaded. Saved transcripts, summaries, statistics and speaker names expire 48 hours after recording ends by default. Change the retention period to 48 hours, 7 days or 30 days in Coaching settings, or delete individual meetings. Expired meetings are removed while coaching runs or when next enabled. Copied transcripts and backups must be removed separately.
+Optional Mac meeting coaching captures microphone and system audio only after an explicit recording choice. Audio is processed locally and is never saved or uploaded. Saved transcripts, summaries, statistics and speaker names expire 48 hours after recording ends by default. Change the retention period to 48 hours, 7 days or 30 days in Coaching settings, or delete individual meetings. The Mac app removes expired meetings even with coaching off and catches up after launch or wake. It clears stale coaching notifications and obsolete model downloads. Copied transcripts and backups must be removed separately.
 
 ## Links and other apps
 

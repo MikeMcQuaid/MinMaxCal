@@ -55,9 +55,10 @@ nonisolated enum Fixtures {
 
     @MainActor
     static func settingsStore() throws -> SettingsStore {
-        let suite = "MinMaxCalFeaturesTests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
+        let defaults =
+            try #require(UserDefaults(suiteName: scratchDirectory()
+                        .appending(path: "defaults")
+                        .path(percentEncoded: false)))
         let store = SettingsStore(defaults: defaults)
         store.selection = selection
         return store

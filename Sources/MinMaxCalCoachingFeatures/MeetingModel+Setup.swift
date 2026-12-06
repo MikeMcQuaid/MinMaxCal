@@ -53,6 +53,7 @@ package extension MeetingModel {
             return
         }
 
+        notifier?.clear()
         await refreshHistory()
         guard isEnabled, Task.isCancelled == false else {
             return
