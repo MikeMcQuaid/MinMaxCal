@@ -20,3 +20,13 @@ func `denying calendar access clears prompts without requesting notification per
     #expect(notifier.requests == 0)
     #expect(notifier.scheduled.isEmpty)
 }
+
+@Test
+func `launch clears the speaking cue left by an interrupted recording`() async {
+    let notifier = Notifier()
+    let model = MeetingModel(recorder: Recorder(), store: Store(), speechModels: Models(), notifier: notifier)
+    await model.load()
+    #expect(notifier.clears == 1)
+    #expect(notifier.requests == 0)
+    await model.deactivate()
+}

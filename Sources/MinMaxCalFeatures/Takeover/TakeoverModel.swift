@@ -59,13 +59,15 @@ public final class TakeoverModel {
     public func schedule(agenda: Agenda, now: Date) {
         alarm?.cancel()
         updateCurrent(agenda: agenda, now: now)
+        let recorded = ledger.load()
         planned = TakeoverPlanner.next(
             agenda: agenda,
-            ledger: ledger.load(),
+            ledger: recorded,
             now: now,
             settings: settings.takeover,
             since: lastScheduledAt,
         )
+        ledger.save(recorded, at: now)
         lastScheduledAt = now
         guard let planned, current != planned else {
             return

@@ -280,9 +280,11 @@ flowchart TD
   decoded values in memory and writing through so a read never decodes
   JSON; and `TakeoverLedgerStore`, which reads the `TakeoverLedger`
   JSON file once, serves it from memory behind a `Mutex` (it is the
-  file's only writer) and writes through on every save, pruning
-  anything older than a day. One module, split only if boundary
-  violations appear.
+  file's only writer) and prunes expired records when planning or saving.
+  A snooze expires a day after the later of its recording and due times.
+  Planning checks the ledger before pruning it. A damaged ledger is
+  cleared on the next save. One module, split only if boundary violations
+  appear.
 - **MinMaxCalFeatures**: SwiftUI views and `@Observable` view models,
   MainActor by default, given ports via injection. Three folders, one
   per surface: `MenuBar` (the label and agenda list),
@@ -494,8 +496,9 @@ and that UUID in their notes, so a crash after saving an event but
 before recording its ID can recover it without another creation.
 A corrupt or unwritable ledger stops writes. Missing calendars pause a
 pair; absent originals and known copies require a second observation
-at least a minute later before removal or recreation. Ended links are
-pruned. Public EventKit IDs are read-only, so no UID is manufactured.
+at least a minute later before removal or recreation. Agenda rebuilds
+prune ended links locally even with mirroring off or all pairs disabled.
+Public EventKit IDs are read-only, so no UID is manufactured.
 
 Compare records mappings and proposed changes but never writes to
 EventKit. Per-event assessments reuse the eligibility rules and explain
@@ -666,7 +669,10 @@ error restores the row and shows the message inline.
    time, which the planner turns into a `.snooze` takeover. The ledger
    is re-read by the planner on the next rebuild, which the action
    triggers, so nothing is shown twice and a snooze survives a
-   relaunch. Entries older than a day are pruned on write.
+   relaunch. Dismissals expire after a day. After sleep the scheduler
+   checks snoozes due since its last run against the first rebuilt
+   agenda, then prunes expired entries even when that agenda is empty.
+   Relaunch uses the usual ten-minute lookback.
 
 ### Previewing a takeover (Agenda)
 
@@ -726,7 +732,8 @@ implements them. The Mac shell composes these alongside the existing
 agenda. The iPhone and Watch use no coaching target or permission.
 
 The enabled preference defaults to false. The composition root creates
-no recorder, model store, history store or coaching tasks until enabled.
+recording services only when enabled. Housekeeping can expire saved
+meetings and clear stale notifications with coaching off.
 Disabling cancels setup, stops and saves any recording, clears coaching
 notifications and releases the feature. Enabling alone never records or
 requests audio permission. Enabling checks saved models locally; missing
@@ -746,9 +753,12 @@ prompts still require a timed event with a recognised conference URL.
 Invitees provide optional name suggestions, never meeting eligibility.
 Prompt identities include the member’s occurrence date and current start,
 so moved recurring occurrences remain distinct. Prompts exclude past
-starts when first seen and are cleared during recording. Notification
-actions refresh the agenda and revalidate the occurrence; the body asks
-for confirmation.
+starts when first seen and are cleared during recording. Launch clears
+interrupted speaking cues and reconciles leftover prompts. Reconciliation
+checks the time after reading pending and delivered notifications, so a
+prompt delivered during the read stays actionable until the meeting ends.
+Notification actions refresh the agenda and revalidate the occurrence.
+Clicking the notification body asks for confirmation.
 Recording always follows an explicit Start or Record choice. A manual
 record button is available in the main agenda UI.
 
@@ -826,7 +836,8 @@ The remote diarisation model lives in MinMaxCal's sandbox Application
 Support/FluidAudio/Models, never in a checkout or bundle. Apple manages
 the English recognition assets. Download Speech Models installs missing
 assets explicitly after checking Apple speech support; readiness and
-recording never download them.
+recording never download them. Launch removes the three obsolete
+FluidAudio model downloads from MinMaxCal’s container.
 Coaching history is atomically written per meeting in Application
 Support/MinMaxCal/Meetings, including 15-second
 checkpoints, transcript words and meeting-local speaker names. This is
@@ -838,11 +849,13 @@ whole meeting file, including transcripts, summaries, statistics and
 speaker names, even when no transcript was captured. The history actor
 prunes expired reads and writes and caches its files during a launch.
 While coaching is enabled, one cancellable sleep targets the next expiry;
-there is no minute scan. Disabled coaching does no retention work, so
-overdue meetings are removed before history is exposed on the next
-enable. Expired selections are cleared from memory too. Other apps'
-containers are never modified. Copy Transcript is a labelled button near
-the top of the meeting view, visible with the transcript collapsed.
+there is no minute scan. With coaching off, launch and agenda rebuilds
+check for expiry, retaining only the next deadline between checks. A
+damaged meeting file expires from its last modification if its recording
+end cannot be read. Expired selections are cleared from memory too.
+Other apps' containers are never modified. Copy Transcript is a labelled
+button near the top of the meeting view, visible with the transcript
+collapsed.
 Meeting JSON export is not offered.
 
 History rows expand their details inline, with one row open at a time.

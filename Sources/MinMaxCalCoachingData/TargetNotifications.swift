@@ -47,7 +47,6 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
         at date: Date,
     ) async throws {
         let previous = schedulingTask
-        // swiftlint:disable:next closure_body_length - One migrated audio operation.
         let task = Task {
             _ = try? await previous?.value
             if candidates.isEmpty == false {
@@ -55,24 +54,19 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
             }
             let settings = await center.notificationSettings()
             let meetings = settings.authorizationStatus == .authorized ? candidates : []
-            let requests = Self.meetingRequests(
-                for: meetings,
-                at: date,
-            )
             let pending = await center.pendingNotificationRequests()
+            let delivered = await center.deliveredNotifications()
+            let observedAt = Date.now
+            let requests = Self.meetingRequests(for: meetings, at: max(date, observedAt))
             center.removePendingNotificationRequests(withIdentifiers: pending
                 .filter { pending in
                     pending.identifier.hasPrefix("coaching/calendar/") && requests
                         .contains(where: { $0.identifier == pending.identifier }) == false
                 }
                 .map(\.identifier))
-            let delivered = await center.deliveredNotifications()
-            center.removeDeliveredNotifications(withIdentifiers: delivered.compactMap { notification in
-                let request = notification.request
-                return request.identifier.hasPrefix("coaching/calendar/") && meetings
-                    .contains(where: { "coaching/calendar/" + $0.id == request.identifier }) == false
-                    ? request.identifier : nil
-            })
+            center.removeDeliveredNotifications(withIdentifiers: Self.staleDeliveredPrompts(
+                delivered.map(\.request.identifier), meetings: meetings, at: observedAt,
+            ))
             for request in requests {
                 if let existing = pending.first(where: { $0.identifier == request.identifier }),
                    existing.content.isEqual(request.content),
@@ -90,11 +84,16 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
     }
 
     nonisolated public func userNotificationCenter(
-        _: UNUserNotificationCenter,
+        _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
     ) async {
-        guard response.notification.request.content.categoryIdentifier == "coaching-meeting",
-              let id = response.notification.request.content.userInfo["meetingID"] as? String,
+        let request = response.notification.request
+        guard request.content.categoryIdentifier == "coaching-meeting" else {
+            return
+        }
+
+        center.removeDeliveredNotifications(withIdentifiers: [request.identifier])
+        guard let id = request.content.userInfo["meetingID"] as? String,
               ["record-meeting", UNNotificationDefaultActionIdentifier].contains(response.actionIdentifier)
         else {
             return
@@ -113,6 +112,13 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
     }
 
     // MARK: Internal
+
+    static func staleDeliveredPrompts(_ identifiers: [String], meetings: [CalendarMeeting], at date: Date) -> [String] {
+        let actionable = Set(CalendarMeeting.inferred(from: meetings, at: date)
+            .filter { $0.canPrompt && $0.start <= date }
+            .map { "coaching/calendar/" + $0.id })
+        return identifiers.filter { $0.hasPrefix("coaching/calendar/") && actionable.contains($0) == false }
+    }
 
     static func categories(merging categories: Set<UNNotificationCategory>) -> Set<UNNotificationCategory> {
         categories.filter { $0.identifier != "coaching-meeting" }.union([

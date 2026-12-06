@@ -12,6 +12,17 @@ struct TakeoverLedgerStoreTests {
         #expect(store.load() == .empty)
     }
 
+    @Test(arguments: [#"{"dismissals":[{"member":"old identifier"}]}"#, #"{"dismissals":[],"snoozes":[]}"#])
+    func `saving clears an empty or undecodable ledger file`(contents: String) throws {
+        let file = TestScratch.directory().appending(path: "takeovers.json")
+        try Data(contents.utf8).write(to: file)
+        let store = TakeoverLedgerStore(file: file)
+        let loaded = store.load()
+        #expect(loaded == .empty)
+        store.save(loaded, at: now)
+        #expect(FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) == false)
+    }
+
     @Test
     func `saves pruned and reloads`() {
         let file = TestScratch.directory().appending(path: "nested/takeovers.json")

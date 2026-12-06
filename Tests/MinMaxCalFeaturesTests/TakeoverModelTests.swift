@@ -58,6 +58,24 @@ struct TakeoverModelTests {
         #expect(ledger.load() == .empty)
     }
 
+    @Test(arguments: [false, true])
+    func `the first agenda after sleep checks due snoozes before pruning`(available: Bool) {
+        let beforeSleep = Fixtures.now.addingTimeInterval(-2 * TakeoverLedger.retention)
+        var item = Fixtures.reminder("snoozed")
+        item.start = beforeSleep
+        let due = Takeover(entries: [.init(item: item, trigger: .due)], moment: item.start)
+        let until = Fixtures.now.addingTimeInterval(-TakeoverLedger.retention)
+        ledger.save(TakeoverLedger.empty.snoozing(due, until: until, at: beforeSleep), at: beforeSleep)
+        model.schedule(agenda: agenda([]), now: beforeSleep)
+
+        model.schedule(agenda: agenda(available ? [item] : []), now: Fixtures.now)
+        #expect(model.current?.primary?.trigger == (available ? .snooze : nil))
+        #expect(ledger.load() == .empty)
+
+        model.schedule(agenda: agenda([item]), now: Fixtures.now)
+        #expect(presenter.shown == (available ? 1 : 0))
+    }
+
     @Test
     func `a rebuild hides a reminder completed in another app`() {
         let reminder = Fixtures.reminder("reminder", dueIn: 0)

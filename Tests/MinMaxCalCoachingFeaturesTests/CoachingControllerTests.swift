@@ -78,3 +78,36 @@ func `enabling checks saved models and missing models require an explicit downlo
     model.start()
     #expect(model.phase == .idle)
 }
+
+@Test
+func `disabled coaching checks saved history on launch and again at its next expiry`() async throws {
+    let suite = "MinMaxCalCoaching-\(UUID())"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set(168, forKey: "coaching.transcriptRetentionHours")
+    let deadline = Date.now.addingTimeInterval(600)
+    var checks = 0
+    let controller = CoachingController(
+        defaults: defaults,
+        pruneHistory: { retention in
+            #expect(retention == .oneWeek)
+            checks += 1
+            return checks == 1 ? deadline : nil
+        },
+        makeModel: {
+            Issue.record("History cleanup created recording services")
+            return MeetingModel(recorder: Recorder(), store: Store(), speechModels: Models())
+        },
+    )
+    await controller.waitForAgenda()
+    #expect(checks == 1)
+    controller.agendaChanged(at: deadline.addingTimeInterval(-1))
+    await controller.waitForAgenda()
+    #expect(checks == 1)
+    controller.agendaChanged(at: deadline)
+    await controller.waitForAgenda()
+    #expect(checks == 2)
+    controller.agendaChanged(at: deadline.addingTimeInterval(1))
+    await controller.waitForAgenda()
+    #expect(checks == 2)
+}

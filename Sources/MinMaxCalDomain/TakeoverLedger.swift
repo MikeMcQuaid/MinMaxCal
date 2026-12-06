@@ -85,7 +85,7 @@ public struct TakeoverLedger: Codable, Hashable, Sendable {
         let cutoff = now.addingTimeInterval(-Self.retention)
         return Self(
             dismissals: dismissals.filter { $0.recordedAt > cutoff },
-            snoozes: snoozes.filter { $0.recordedAt > cutoff },
+            snoozes: snoozes.filter { $0.recordedAt > cutoff || $0.until > cutoff },
         )
     }
 

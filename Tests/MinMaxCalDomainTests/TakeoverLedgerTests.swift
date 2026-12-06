@@ -9,7 +9,7 @@ struct TakeoverLedgerTests {
         let takeover = Takeover(entries: [Takeover.Entry(item: item, trigger: .due)], moment: item.start)
         let twoDaysAgo = Fixtures.now.addingTimeInterval(-2 * 24 * 60 * 60)
         let ledger = TakeoverLedger.empty
-            .snoozing(takeover, until: Fixtures.now, at: twoDaysAgo)
+            .snoozing(takeover, until: twoDaysAgo, at: twoDaysAgo)
             .dismissing(takeover, at: Fixtures.now)
 
         let pruned = ledger.pruned(at: Fixtures.now)

@@ -86,3 +86,26 @@ func `manual-only meeting choices do not gain recording prompts`(
     #expect(TargetNotifications.meetingRequests(for: [meeting], at: now).isEmpty)
     #expect(CalendarMeeting.suggestions(from: [meeting], at: now).isEmpty)
 }
+
+@Test
+@MainActor
+func `only actionable delivered meeting prompts survive reconciliation`() {
+    let now = Date.now
+    let meeting = CalendarMeeting(
+        id: "one",
+        title: "Planning",
+        calendarName: "Work",
+        start: now,
+        end: now.addingTimeInterval(600),
+        participantNames: [],
+        meetingURL: URL(string: "https://meet.jit.si/one"),
+    )
+    let ids = ["coaching/calendar/one", "coaching/calendar/gone", "another-feature"]
+    let refreshStart = now.addingTimeInterval(-1)
+    #expect(TargetNotifications.meetingRequests(for: [meeting], at: refreshStart).map(\.identifier) == [ids[0]])
+    #expect(TargetNotifications.meetingRequests(for: [meeting], at: now).isEmpty)
+    #expect(TargetNotifications.staleDeliveredPrompts(ids, meetings: [meeting], at: now) == ["coaching/calendar/gone"])
+    #expect(TargetNotifications.staleDeliveredPrompts(ids, meetings: [meeting], at: now.addingTimeInterval(600))
+        == Array(ids.prefix(2)))
+    #expect(TargetNotifications.staleDeliveredPrompts(ids, meetings: [], at: now) == Array(ids.prefix(2)))
+}

@@ -5,9 +5,17 @@ import MinMaxCalFeatures
 
 extension MinMaxCalApp {
     func makeCoaching(agenda: AgendaModel, takeover: TakeoverModel, sync: CalendarSyncModel) -> CoachingController {
-        let coachingController = CoachingController(makeModel: { [weak delegate = delegate] in
-            let notifier = TargetNotifications()
-            let model = MeetingModel(
+        Task.detached(priority: .utility) {
+            SpeechModels.removeObsoleteDownloads()
+        }
+        let notifier = TargetNotifications()
+        notifier.onMeetingResponse = { [weak delegate = delegate] id, recordImmediately in
+            await delegate?.respondToMeeting(id, recordImmediately: recordImmediately)
+        }
+        let coachingController = CoachingController(pruneHistory: { retention in
+            try await JSONMeetingStore().load(meetingRetention: retention).map { $0.expiry(retention: retention) }.min()
+        }, makeModel: {
+            MeetingModel(
                 recorder: SystemAudioRecorder(),
                 store: JSONMeetingStore(),
                 speechModels: SpeechModels(),
@@ -15,11 +23,15 @@ extension MinMaxCalApp {
                 defaults: .standard,
                 notifier: notifier,
             )
-            notifier.onMeetingResponse = { [weak delegate] id, recordImmediately in
-                await delegate?.respondToMeeting(id, recordImmediately: recordImmediately)
-            }
-            return model
         })
+        Task {
+            guard coachingController.enabled == false else {
+                return
+            }
+
+            notifier.clear()
+            try? await notifier.updateMeetingPrompts([], at: .now)
+        }
         delegate.coaching = coachingController
         delegate.agenda = agenda
         takeover.recordingEnabled = { coachingController.enabled && coachingController.model?.phase == .idle }

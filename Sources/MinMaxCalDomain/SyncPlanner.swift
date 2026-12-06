@@ -23,12 +23,7 @@ public struct SyncPlanner {
 
     /// Proposes mutations for enabled, available pairs only.
     public func plan() -> SyncPlan {
-        var result = SyncPlan(links: links.filter { link in
-            link.end > interval.start && (link.isManaged || policies.contains { policy in
-                policy.id == link.policy && policy.source == link.source.calendar && policy.destination == link
-                    .destination
-            })
-        })
+        var result = SyncPlan(links: links.filter { $0.isRelevant(at: interval.start, policies: policies) })
         for policy in policies where policy.isEnabled {
             guard policy.hasAvailableCalendars(in: calendars),
                   policies
