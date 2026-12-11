@@ -85,9 +85,11 @@ struct SummaryView: View {
                             .disabled(speaker.id == "unverified-microphone")
                             .help("Rename this speaker")
                             Spacer()
-                            Text(meeting.hasUnverifiedSpeech ? "Unknown" : speaker.speakingShare
-                                .formatted(.percent.precision(.fractionLength(0))))
-                                .monospacedDigit()
+                            Text(
+                                meeting.hasUnverifiedSpeech ? "Unknown" : speaker.speakingShare
+                                    .formatted(.percent.precision(.fractionLength(0)))
+                            )
+                            .monospacedDigit()
                         }
                         HStack {
                             if meeting.hasUnverifiedSpeech == false {

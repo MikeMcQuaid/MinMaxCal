@@ -12,8 +12,10 @@ extension EventKitCalendarSource: CalendarSyncSource {
             throw SyncError.access
         }
 
-        let identifiers = Set(policies.flatMap { [$0.source, $0.destination] }
-            + links.flatMap { [$0.source.calendar, $0.destination] })
+        let identifiers = Set(
+            policies.flatMap { [$0.source, $0.destination] }
+                + links.flatMap { [$0.source.calendar, $0.destination] }
+        )
         let calendars = store.calendars(for: .event).filter { identifiers.contains($0.calendarIdentifier) }
         guard calendars.isEmpty == false else {
             return ([], [])

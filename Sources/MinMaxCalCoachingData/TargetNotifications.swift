@@ -58,12 +58,10 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
             let delivered = await center.deliveredNotifications()
             let observedAt = Date.now
             let requests = Self.meetingRequests(for: meetings, at: max(date, observedAt))
-            center.removePendingNotificationRequests(withIdentifiers: pending
-                .filter { pending in
-                    pending.identifier.hasPrefix("coaching/calendar/") && requests
-                        .contains(where: { $0.identifier == pending.identifier }) == false
-                }
-                .map(\.identifier))
+            let requestedIDs = Set(requests.map(\.identifier))
+            center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { id in
+                id.hasPrefix("coaching/calendar/") && requestedIDs.contains(id) == false
+            })
             center.removeDeliveredNotifications(withIdentifiers: Self.staleDeliveredPrompts(
                 delivered.map(\.request.identifier), meetings: meetings, at: observedAt,
             ))
@@ -114,9 +112,11 @@ public final class TargetNotifications: NSObject, MeetingNotifier, UNUserNotific
     // MARK: Internal
 
     static func staleDeliveredPrompts(_ identifiers: [String], meetings: [CalendarMeeting], at date: Date) -> [String] {
-        let actionable = Set(CalendarMeeting.inferred(from: meetings, at: date)
-            .filter { $0.canPrompt && $0.start <= date }
-            .map { "coaching/calendar/" + $0.id })
+        let actionable = Set(
+            CalendarMeeting.inferred(from: meetings, at: date)
+                .filter { $0.canPrompt && $0.start <= date }
+                .map { "coaching/calendar/" + $0.id }
+        )
         return identifiers.filter { $0.hasPrefix("coaching/calendar/") && actionable.contains($0) == false }
     }
 

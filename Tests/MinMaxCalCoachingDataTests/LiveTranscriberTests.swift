@@ -22,7 +22,8 @@ func `recorded speech produces a live transcript and flushes final words`() asyn
     ) {
         for microphone in [false, true] {
             try await processor.accept(.init(
-                samples: Array(speech[start ..< min(start + 4_096, speech.count)
+                samples: Array(speech[
+                    start ..< min(start + 4_096, speech.count)
                 ]),
                 time: (microphone ? 10 : 5) + Double(start) / 16_000,
                 isMicrophone: microphone,

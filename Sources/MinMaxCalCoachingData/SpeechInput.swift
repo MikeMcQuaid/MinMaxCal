@@ -38,8 +38,10 @@ final class SpeechInput {
             unsafe data.update(from: samples.baseAddress!, count: samples.count)
         }
         let capacity =
-            AVAudioFrameCount((Double(samples.count) * converter.outputFormat.sampleRate / SpeechModels.sampleRate)
-                    .rounded(.up)) + 1
+            AVAudioFrameCount(
+                (Double(samples.count) * converter.outputFormat.sampleRate / SpeechModels.sampleRate)
+                    .rounded(.up)
+            ) + 1
         return try convert(source: source, capacity: capacity)
     }
 

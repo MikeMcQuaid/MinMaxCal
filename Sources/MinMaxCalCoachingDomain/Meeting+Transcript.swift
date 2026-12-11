@@ -19,13 +19,15 @@ public extension Meeting {
                 nextSegment += 1
             }
             active.removeAll { $0.end <= word.start }
-            let candidates = Set(active.filter { segment in
-                segment.start < end && segment.end > word.start &&
-                    (word.source == .microphone
-                        ? segment.speakerID == "me" || segment.speakerID == "unverified-microphone"
-                        : segment.speakerID.hasPrefix("speaker-"))
-            }
-            .map(\.speakerID))
+            let candidates = Set(
+                active.filter { segment in
+                    segment.start < end && segment.end > word.start &&
+                        (word.source == .microphone
+                            ? segment.speakerID == "me" || segment.speakerID == "unverified-microphone"
+                            : segment.speakerID.hasPrefix("speaker-"))
+                }
+                .map(\.speakerID)
+            )
             guard word.source != .microphone || candidates.isEmpty == false else {
                 continue
             }

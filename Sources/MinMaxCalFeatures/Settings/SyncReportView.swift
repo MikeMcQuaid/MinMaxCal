@@ -141,8 +141,10 @@ struct SyncReportView: View {
     private func detail(_ action: String, event: SyncEvent, calendar: String) -> some View {
         VStack(alignment: .leading) {
             Text("\(action): \(event.content.title)")
-            Text(calendars.first { $0.identifier == calendar }
-                .map { "\($0.accountName) · \($0.title)" } ?? "Unavailable calendar")
+            Text(
+                calendars.first { $0.identifier == calendar }
+                    .map { "\($0.accountName) · \($0.title)" } ?? "Unavailable calendar"
+            )
             Text(event.content.start, format: .dateTime.day().month().hour().minute())
             Text(event.content.end, format: .dateTime.day().month().hour().minute())
         }

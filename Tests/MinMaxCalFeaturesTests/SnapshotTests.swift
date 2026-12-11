@@ -85,8 +85,10 @@ struct SnapshotTests {
         let image = try #require(render(TakeoverView(model: model).frame(width: 1_200, height: 900)))
         let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
         try png
-            .write(to: Fixtures.scratchDirectory()
-                .appending(path: preview ? "recording-preview.png" : "recording-takeover.png"))
+            .write(
+                to: Fixtures.scratchDirectory()
+                    .appending(path: preview ? "recording-preview.png" : "recording-takeover.png")
+            )
     }
 
     // MARK: Private

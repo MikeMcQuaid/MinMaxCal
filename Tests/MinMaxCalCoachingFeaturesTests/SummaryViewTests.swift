@@ -27,28 +27,30 @@ func `summary and coaching render`(unverified: Bool) throws { // swiftlint:disab
         .init(text: "Yes. There are two approaches worth considering.", start: 50, end: 55, source: .system),
         .init(text: "Let’s hear Sam’s view before we decide.", start: 110, end: 115, source: .microphone),
     ]
-    let view = NSHostingView(rootView: VStack(
-        alignment: .leading,
-        spacing: 24,
-    ) {
-        Text(meeting.title).font(.largeTitle.bold())
-        TranscriptView(meeting: meeting)
-        CoachingView(
-            meeting: meeting,
-            targetShare: 0.4,
-            turnLimit: 60,
-        )
-        SummaryView(
-            meeting: meeting,
-            rename: { _, _ in
-            },
-        )
-    }
-    .padding(16)
-    .frame(width: 420)
-    .buttonStyle(.glass)
-    .background(.background)
-    .environment(\.colorScheme, .light))
+    let view = NSHostingView(
+        rootView: VStack(
+            alignment: .leading,
+            spacing: 24,
+        ) {
+            Text(meeting.title).font(.largeTitle.bold())
+            TranscriptView(meeting: meeting)
+            CoachingView(
+                meeting: meeting,
+                targetShare: 0.4,
+                turnLimit: 60,
+            )
+            SummaryView(
+                meeting: meeting,
+                rename: { _, _ in
+                },
+            )
+        }
+        .padding(16)
+        .frame(width: 420)
+        .buttonStyle(.glass)
+        .background(.background)
+        .environment(\.colorScheme, .light)
+    )
     view.frame = CGRect(origin: .zero, size: view.fittingSize)
     view.layoutSubtreeIfNeeded()
     let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
