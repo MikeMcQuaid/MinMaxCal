@@ -318,7 +318,7 @@ flowchart TD
   App Shortcuts phrases (which must sit in the app bundle) and owns
   the single refresh loop. No logic.
 
-Coaching alone imports FluidAudio 0.18.0, with only the `Diarizer` trait
+Coaching alone imports FluidAudio, with only the `Diarizer` trait
 enabled. Its macOS-only targets are absent from the iPhone and Watch
 dependency graphs. System frameworks are confined (P3):
 
@@ -962,7 +962,7 @@ Never-do list:
 
 Dependency admission rule: more than 1,000 GitHub stars and a stable
 release in 2026, or an explicitly recorded exception for packages owned
-by an official language or project organisation. FluidAudio 0.18.0 is
+by an official language or project organisation. FluidAudio is
 admitted for local meeting coaching and its speech-model formats. This is an
 explicit exception to avoid replacing the established speech pipeline.
 

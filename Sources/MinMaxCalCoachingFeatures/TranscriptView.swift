@@ -18,9 +18,12 @@ struct TranscriptView: View {
             ) {
                 Toggle("Follow live", isOn: $followsTranscript).toggleStyle(.checkbox)
                 if turns.isEmpty {
-                    Text(meeting
-                        .isComplete ? "No transcript was captured for this meeting." : "Waiting for recognised speech…")
-                        .foregroundStyle(.secondary)
+                    Text(
+                        meeting.isComplete
+                            ? "No transcript was captured for this meeting."
+                            : "Waiting for recognised speech…"
+                    )
+                    .foregroundStyle(.secondary)
                 } else {
                     // swiftlint:disable:next closure_body_length - One inline surface.
                     ScrollViewReader { proxy in

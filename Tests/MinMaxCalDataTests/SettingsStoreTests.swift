@@ -11,9 +11,11 @@ struct SettingsStoreTests {
 
     init() throws {
         defaults =
-            try #require(UserDefaults(suiteName: TestScratch.directory()
-                        .appending(path: "defaults")
-                        .path(percentEncoded: false)))
+            try #require(UserDefaults(
+                suiteName: TestScratch.directory()
+                    .appending(path: "defaults")
+                    .path(percentEncoded: false)
+            ))
         store = SettingsStore(defaults: defaults)
     }
 

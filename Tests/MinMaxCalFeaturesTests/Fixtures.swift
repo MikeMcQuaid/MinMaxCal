@@ -56,9 +56,11 @@ nonisolated enum Fixtures {
     @MainActor
     static func settingsStore() throws -> SettingsStore {
         let defaults =
-            try #require(UserDefaults(suiteName: scratchDirectory()
-                        .appending(path: "defaults")
-                        .path(percentEncoded: false)))
+            try #require(UserDefaults(
+                suiteName: scratchDirectory()
+                    .appending(path: "defaults")
+                    .path(percentEncoded: false)
+            ))
         let store = SettingsStore(defaults: defaults)
         store.selection = selection
         return store

@@ -83,7 +83,7 @@ public actor JSONMeetingStore: MeetingStore {
     private func read(
         at now: Date,
         preserving activeID: UUID?,
-        error readError: inout (any Error)?,
+        error readError: inout any Error?,
     ) throws -> [Meeting] {
         guard FileManager.default.fileExists(atPath: directory.path(percentEncoded: false)) else {
             return []

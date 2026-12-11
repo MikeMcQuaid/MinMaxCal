@@ -179,8 +179,10 @@ public final class AgendaModel {
             return fallback
         }
 
-        return min(fallback, Date(timeIntervalSinceReferenceDate:
-            (floor(now.timeIntervalSinceReferenceDate / Self.secondsPerMinute) + 1) * Self.secondsPerMinute))
+        return min(fallback, Date(
+            timeIntervalSinceReferenceDate: (floor(now.timeIntervalSinceReferenceDate / Self.secondsPerMinute) + 1) *
+                Self.secondsPerMinute
+        ))
     }
 
     func setPowerSaving(_ saving: Bool) {

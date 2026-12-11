@@ -7,8 +7,10 @@ final class LSEENDSession: DiarizationSession {
 
     init(modelDirectory: URL) throws {
         diarizer = try LSEENDDiarizer(
-            model: LSEENDModel(modelURL: modelDirectory.appending(path: Repo.lseendDihard3.folderName)
-                .appending(path: SpeechModels.diarizerPath)),
+            model: LSEENDModel(
+                modelURL: modelDirectory.appending(path: Repo.lseendDihard3.folderName)
+                    .appending(path: SpeechModels.diarizerPath)
+            ),
             timelineConfig: DiarizerTimelineConfig(
                 // swiftlint:disable:next no_magic_numbers - Speech-model hysteresis thresholds.
                 minFramesOn: 2,

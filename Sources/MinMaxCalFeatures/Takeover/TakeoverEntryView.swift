@@ -27,22 +27,19 @@ struct TakeoverEntryView: View {
                 HStack {
                     Spacer()
                     ForEach([recordsJoinsByDefault == false, recordsJoinsByDefault], id: \.self) { recording in
+                        let unavailable = recording && recordingReady == false
                         JoinButton(
                             link: link,
                             isPrimary: joinIsPrimary && recording == recordsJoinsByDefault,
                             recordsMeeting: recording,
                             title: recording ? "Join and Record" : "Join",
-                        ) { link in
-                            if recording {
-                                onJoinAndRecord()
-                            } else {
-                                onJoin(link)
-                            }
-                        }
-                        .disabled(recording && recordingReady == false)
+                            action: recording ? { _ in onJoinAndRecord() } : onJoin,
+                        )
+                        .disabled(unavailable)
                         .help(recording ? "Join and record this meeting" : "Join without recording")
-                        .accessibilityHint(recording && recordingReady == false
-                            ? "Download speech models in Settings → Coaching before recording." : "")
+                        .accessibilityHint(
+                            unavailable ? "Download speech models in Settings → Coaching before recording." : ""
+                        )
                     }
                 }
             }

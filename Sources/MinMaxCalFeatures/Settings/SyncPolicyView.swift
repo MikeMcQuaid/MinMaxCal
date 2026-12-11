@@ -91,9 +91,11 @@ struct SyncPolicyView: View {
 
     private var help: some View {
         VStack(alignment: .leading) {
-            Text(policy.hasAvailableCalendars(in: calendars)
-                ? "Copies follow the From calendar. Editing a copy does not change its original."
-                : "This pair cannot sync until both calendars are available and the destination is writable.")
+            Text(
+                policy.hasAvailableCalendars(in: calendars)
+                    ? "Copies follow the From calendar. Editing a copy does not change its original."
+                    : "This pair cannot sync until both calendars are available and the destination is writable."
+            )
             Text("Disable this pair to change its calendars or remove it. Existing copies stay in place.")
             Text("Busy and Travel hide the original details. Calendar sharing controls who sees copied fields.")
             Text("Missing availability counts as Busy. Events without your RSVP count as accepted.")

@@ -59,18 +59,20 @@ func `history rows render inline details and actions at menu bar width`(expanded
     let model = MeetingModel(recorder: Recorder(), store: Store(), speechModels: Models())
     model.meetings = [meeting]
     model.selectedID = expanded ? meeting.id : nil
-    let view = NSHostingView(rootView: MeetingHistoryRow(
-        model: model,
-        meeting: meeting,
-        targetShare: 0.4,
-        turnLimit: 60,
-        deleting: .constant(deleting ? meeting.id : nil),
+    let view = NSHostingView(
+        rootView: MeetingHistoryRow(
+            model: model,
+            meeting: meeting,
+            targetShare: 0.4,
+            turnLimit: 60,
+            deleting: .constant(deleting ? meeting.id : nil),
+        )
+        .padding(16)
+        .frame(width: 420)
+        .buttonStyle(.glass)
+        .background(.background)
+        .environment(\.colorScheme, .light)
     )
-    .padding(16)
-    .frame(width: 420)
-    .buttonStyle(.glass)
-    .background(.background)
-    .environment(\.colorScheme, .light))
     view.frame = CGRect(origin: .zero, size: view.fittingSize)
     view.layoutSubtreeIfNeeded()
     let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
